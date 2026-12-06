@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KBC – Kaun Banega Crorepati</title>
+<style>
+:root{--bg:#050b2e;--panel:#10258f;--panel2:#0a1a6b;--gold:#ffc83d;--glow:#ffdf7a;--ok:#1fa64a;--bad:#d22b2b;--txt:#fff;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% 0,#14298f,var(--bg) 65%) fixed;color:var(--txt);font-family:Georgia,"Noto Serif Devanagari","Times New Roman",serif}
+button{font:inherit;color:inherit;cursor:pointer}
+.screen{display:none;max-width:1100px;margin:0 auto;padding:18px}
+.screen.on{display:block;animation:fade .5s}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1}}
+.card{background:linear-gradient(160deg,var(--panel),var(--panel2));border:2px solid var(--gold);border-radius:18px;padding:24px;box-shadow:0 0 25px #ffc83d55;text-align:center}
+h1{color:var(--gold);font-size:clamp(28px,6vw,52px);margin:8px 0;text-shadow:0 0 18px var(--gold);letter-spacing:2px}
+h2{color:var(--gold)}
+.btn{background:linear-gradient(#ffd75e,#e0a010);color:#1a1200;border:0;border-radius:30px;padding:12px 28px;font-weight:700;font-size:17px;margin:6px;box-shadow:0 0 12px #ffc83d88}
+.btn:hover{filter:brightness(1.1)}.btn.alt{background:#1b2f9f;color:#fff;border:1px solid var(--gold)}
+input,select{background:#081356;color:#fff;border:2px solid var(--gold);border-radius:10px;padding:10px;font:inherit;margin:6px;min-width:220px}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+label{display:block;margin-top:10px;color:var(--glow)}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.pill{border:1px solid var(--gold);border-radius:20px;padding:6px 14px;background:#0a1a6b}
+.layout{display:grid;grid-template-columns:1fr 230px;gap:16px}
+@media(max-width:800px){.layout{grid-template-columns:1fr}}
+.timer{width:78px;height:78px;border-radius:50%;display:grid;place-items:center;font-size:30px;font-weight:700;color:var(--gold);background:conic-gradient(var(--gold) var(--p,100%),#223 0);position:relative}
+.timer span{background:var(--bg);width:62px;height:62px;border-radius:50%;display:grid;place-items:center}
+.timer.low{animation:pulse .5s infinite alternate}.timer.low span{color:#ff6b6b}
+@keyframes pulse{to{transform:scale(1.1)}}
+.question{background:linear-gradient(90deg,#0a1a6b,#1630b0,#0a1a6b);border:2px solid var(--gold);border-radius:40px;padding:22px 26px;font-size:clamp(17px,3vw,24px);margin:14px 0;line-height:1.4;animation:fade .6s}
+.question small{display:block;color:var(--glow);margin-top:6px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.opts{grid-template-columns:1fr}}
+.opt{background:linear-gradient(90deg,#0a1a6b,#1630b0);border:2px solid #7f8ee8;border-radius:30px;padding:14px 20px;text-align:left;font-size:clamp(15px,2.5vw,20px);transition:.2s}
+.opt b{color:var(--gold);margin-right:8px}.opt:hover:not(:disabled){border-color:var(--gold);box-shadow:0 0 14px var(--gold)}
+.opt.sel{background:#e0a010;color:#1a1200}.opt.sel b{color:#1a1200}
+.opt.ok{background:var(--ok);border-color:#9f9;animation:blink .4s 4}.opt.bad{background:var(--bad);border-color:#f99}
+.opt.gone{visibility:hidden}
+@keyframes blink{50%{filter:brightness(1.8)}}
+.lifes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.life{border:2px solid var(--gold);background:#0a1a6b;border-radius:30px;padding:8px 14px;font-size:15px}
+.life:disabled{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.ladder{list-style:none;margin:0;padding:10px;background:#0a1a6b;border:2px solid var(--gold);border-radius:14px;display:flex;flex-direction:column-reverse}
+.ladder li{display:flex;justify-content:space-between;padding:4px 10px;border-radius:8px;font-size:15px;color:#cfd6ff}
+.ladder li.safe{color:#fff;font-weight:700}.ladder li.now{background:var(--gold);color:#1a1200;font-weight:700;box-shadow:0 0 12px var(--gold)}.ladder li.done{color:#7bd88f}
+@media(max-width:800px){.ladder{display:none}}
+.info{min-height:24px;color:var(--glow);margin-top:8px;text-align:center}
+.bars{display:flex;gap:14px;justify-content:center;align-items:flex-end;height:130px;margin-top:8px}
+.bars div{width:48px;background:var(--gold);color:#1a1200;border-radius:6px 6px 0 0;text-align:center;font-weight:700;position:relative;transition:height .8s}
+.bars div i{position:absolute;bottom:-22px;left:0;right:0;color:var(--gold);font-style:normal}
+.modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;z-index:9;padding:16px}.modal.on{display:grid}
+.big{font-size:clamp(30px,7vw,60px);color:var(--gold);text-shadow:0 0 20px var(--gold);margin:10px 0}
+table{width:100%;border-collapse:collapse;margin-top:8px}td,th{padding:6px;border-bottom:1px solid #3a4cb8}
+.foot{text-align:center;color:#9fb0ff;font-size:13px;margin:14px}
+</style>
+</head>
+<body>
+
+<!-- WELCOME / SETUP -->
+<section id="s-welcome" class="screen on"><div class="card">
+  <h1 id="t-title">KAUN BANEGA CROREPATI</h1>
+  <p id="t-sub">Win ₹7 Crore!</p>
+  <label id="t-name">Player name</label><input id="name" maxlength="20" placeholder="Name">
+  <div class="row">
+    <div><label id="t-lang">Language</label><select id="lang"><option value="en">English</option><option value="hi">हिन्दी</option><option value="both">Hindi + English</option></select></div>
+    <div><label id="t-time">Timer</label><select id="time"><option>20</option><option selected>30</option><option>45</option><option>60</option></select></div>
+  </div>
+  <div class="row"><button class="btn" id="start">Start Game</button><button class="btn alt" id="hist-btn">History</button></div>
+  <p id="best" class="info"></p>
+  <p class="foot">Keys: A B C D to choose · Enter to lock</p>
+</div><p class="foot">Developed by Bhavya S. Solanki</p></section>
+
+<!-- GAME -->
+<section id="s-game" class="screen">
+  <div class="top">
+    <span class="pill" id="who"></span><span class="pill" id="qno"></span><span class="pill" id="win"></span>
+    <span class="row"><button class="btn alt" id="mute" title="Sound">🔊</button><button class="btn alt" id="fs">⛶</button><button class="btn alt" id="quit"></button></span>
+  </div>
+  <div class="layout">
+    <div>
+      <div class="row"><div class="timer" id="timer"><span id="tnum">30</span></div></div>
+      <div class="lifes" id="lifes"></div>
+      <div id="lifeout" class="info"></div>
+      <div class="question" id="qtext"></div>
+      <div class="opts" id="opts"></div>
+      <div class="row"><button class="btn" id="lock" style="display:none"></button></div>
+    </div>
+    <ol class="ladder" id="ladder"></ol>
+  </div>
+</section>
+
+<!-- END -->
+<section id="s-end" class="screen"><div class="card">
+  <div class="big" id="e-title"></div><p id="e-msg" style="font-size:20px"></p><div class="big" id="e-amt"></div>
+  <button class="btn" id="again"></button><button class="btn alt" id="home"></button>
+</div></section>
+
+<!-- HISTORY -->
+<section id="s-hist" class="screen"><div class="card"><h2 id="h-title">Game History</h2><table id="h-tbl"></table><button class="btn" id="h-back">Back</button><button class="btn alt" id="h-clr">Clear</button></div></section>
+
+<!-- QUIT CONFIRM -->
+<div class="modal" id="m-quit"><div class="card"><h2 id="q-title"></h2><p id="q-msg"></p><button class="btn" id="q-yes"></button><button class="btn alt" id="q-no"></button></div></div>
+
+<script>
+"use strict";
+/* ---------- DATA ---------- */
+// Each question: [level 1-15, English, Hindi, options (shared), correct index]
+// Add more rows to grow the bank; 2+ per level keeps "Flip the Question" working.
+const Q=[
+[1,"What is the capital of India?","भारत की राजधानी क्या है?",["Mumbai","Kolkata","New Delhi","Chennai"],2],
+[1,"Which is the national animal of India?","भारत का राष्ट्रीय पशु कौन-सा है?",["Lion","Tiger","Elephant","Leopard"],1],
+[2,"How many days are there in a leap year?","लीप वर्ष में कितने दिन होते हैं?",["364","365","366","367"],2],
+[2,"Which planet is known as the Red Planet?","किस ग्रह को लाल ग्रह कहा जाता है?",["Venus","Mars","Jupiter","Saturn"],1],
+[3,"Who wrote the Indian national anthem?","भारत का राष्ट्रगान किसने लिखा?",["Bankim Chandra","Rabindranath Tagore","Sarojini Naidu","Premchand"],1],
+[3,"Which is the largest Indian state by area?","क्षेत्रफल में भारत का सबसे बड़ा राज्य कौन-सा है?",["Rajasthan","Madhya Pradesh","Maharashtra","Uttar Pradesh"],0],
+[4,"Which river is called the ‘Ganga of the South’?","किस नदी को ‘दक्षिण की गंगा’ कहा जाता है?",["Krishna","Godavari","Kaveri","Narmada"],1],
+[4,"What is the chemical symbol of gold?","सोने का रासायनिक प्रतीक क्या है?",["Ag","Au","Gd","Go"],1],
+[5,"Who was the first Prime Minister of India?","भारत के पहले प्रधानमंत्री कौन थे?",["Mahatma Gandhi","Jawaharlal Nehru","Sardar Patel","Lal Bahadur Shastri"],1],
+[5,"In which year did India win its first Cricket World Cup?","भारत ने पहला क्रिकेट विश्व कप किस वर्ष जीता?",["1975","1983","1987","2011"],1],
+[6,"Who is known as the Father of the Indian Constitution?","भारतीय संविधान का जनक किसे कहा जाता है?",["Dr B. R. Ambedkar","Dr Rajendra Prasad","J. L. Nehru","Sardar Patel"],0],
+[6,"Which gas do plants absorb for photosynthesis?","प्रकाश संश्लेषण के लिए पौधे कौन-सी गैस लेते हैं?",["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],2],
+[7,"Who built the Taj Mahal?","ताजमहल किसने बनवाया?",["Akbar","Shah Jahan","Humayun","Aurangzeb"],1],
+[7,"What is the square root of 144?","144 का वर्गमूल क्या है?",["10","12","14","16"],1],
+[8,"In which year was the Battle of Plassey fought?","प्लासी का युद्ध किस वर्ष हुआ?",["1757","1764","1857","1526"],0],
+[8,"Which is the hardest natural substance?","सबसे कठोर प्राकृतिक पदार्थ कौन-सा है?",["Iron","Quartz","Diamond","Platinum"],2],
+[9,"Which Article of the Constitution abolishes untouchability?","संविधान का कौन-सा अनुच्छेद अस्पृश्यता समाप्त करता है?",["Article 14","Article 15","Article 17","Article 21"],2],
+[9,"Who discovered penicillin?","पेनिसिलिन की खोज किसने की?",["Louis Pasteur","Alexander Fleming","Edward Jenner","Robert Koch"],1],
+[10,"Which state has the highest literacy rate in India (Census 2011)?","जनगणना 2011 के अनुसार किस राज्य की साक्षरता दर सबसे अधिक है?",["Kerala","Goa","Mizoram","Tripura"],0],
+[10,"Who composed the music of the film ‘Slumdog Millionaire’?","फ़िल्म ‘स्लमडॉग मिलियनेयर’ का संगीत किसने दिया?",["A. R. Rahman","Pritam","Shankar Mahadevan","Anu Malik"],0],
+[11,"In which year did Chandrayaan-3 land near the Moon’s south pole?","चंद्रयान-3 चंद्रमा के दक्षिणी ध्रुव के पास किस वर्ष उतरा?",["2019","2021","2023","2024"],2],
+[11,"Who was the first Indian to win an individual Olympic gold medal?","ओलंपिक में व्यक्तिगत स्वर्ण जीतने वाले पहले भारतीय कौन थे?",["Abhinav Bindra","Neeraj Chopra","Rajyavardhan Rathore","Leander Paes"],0],
+[12,"Which is the longest river flowing mostly within India?","मुख्यतः भारत में बहने वाली सबसे लंबी नदी कौन-सी है?",["Ganga","Godavari","Yamuna","Brahmaputra"],0],
+[12,"Who is known as the ‘Missile Man of India’?","‘भारत के मिसाइल मैन’ किसे कहा जाता है?",["Vikram Sarabhai","Homi Bhabha","A. P. J. Abdul Kalam","C. V. Raman"],2],
+[13,"What is the minimum age to become President of India?","भारत का राष्ट्रपति बनने की न्यूनतम आयु क्या है?",["25","30","35","40"],2],
+[13,"What is the SI unit of electrical resistance?","विद्युत प्रतिरोध का SI मात्रक क्या है?",["Volt","Ampere","Ohm","Watt"],2],
+[14,"Which city is called the ‘Silicon Valley of India’?","किस शहर को ‘भारत की सिलिकॉन वैली’ कहा जाता है?",["Hyderabad","Pune","Bengaluru","Chennai"],2],
+[14,"Who was the first woman President of India?","भारत की पहली महिला राष्ट्रपति कौन थीं?",["Sarojini Naidu","Indira Gandhi","Pratibha Patil","Droupadi Murmu"],2],
+[15,"On which date did the Constitution of India come into effect?","भारत का संविधान किस तिथि को लागू हुआ?",["15 Aug 1947","26 Jan 1950","26 Nov 1949","2 Oct 1950"],1],
+[15,"Which Indian scientist won the Nobel Prize in Physics in 1930?","1930 में भौतिकी का नोबेल पुरस्कार किस भारतीय वैज्ञानिक को मिला?",["S. Chandrasekhar","C. V. Raman","J. C. Bose","Meghnad Saha"],1]
+];
+const PRIZE=[1000,2000,3000,5000,10000,20000,40000,80000,160000,320000,640000,1250000,2500000,5000000,70000000];
+const SAFE=[4,9]; // question index 5 and 10 (0-based 4 and 9)
+const TXT={
+ en:{title:"KAUN BANEGA CROREPATI",sub:"Answer 15 questions and win ₹7 Crore!",name:"Player name",lang:"Language",time:"Timer (seconds)",start:"Start Game",hist:"History",quit:"Quit",lock:"Lock it!",lifes:["50:50","Audience Poll","Ask the Expert","Flip the Question"],q:"Question",best:"Best win",who:"Player",qt:"Take the money and quit?",qm:"You will leave with",qy:"Yes, quit",qn:"Keep playing",over:"Game Over",wrong:"Wrong answer!",timeout:"Time’s up!",quitted:"You quit the game.",won:"CONGRATULATIONS!",wonm:"You are a CROREPATI!",again:"Play Again",home:"Home",left:"You take home",hTitle:"Game History",back:"Back",clr:"Clear",none:"No games yet.",poll:"Audience says",exp:"Expert thinks it is",sure:"fairly sure",conf:"not completely sure",anon:"Player",date:"Date",won2:"Won",chk:"Safe checkpoint"},
+ hi:{title:"कौन बनेगा करोड़पति",sub:"15 सवालों के जवाब दें और ₹7 करोड़ जीतें!",name:"खिलाड़ी का नाम",lang:"भाषा",time:"टाइमर (सेकंड)",start:"खेल शुरू करें",hist:"इतिहास",quit:"छोड़ें",lock:"लॉक किया जाए!",lifes:["50:50","ऑडियंस पोल","विशेषज्ञ की राय","सवाल बदलो"],q:"सवाल",best:"सर्वश्रेष्ठ जीत",who:"खिलाड़ी",qt:"पैसे लेकर खेल छोड़ें?",qm:"आप ले जाएँगे",qy:"हाँ, छोड़ें",qn:"खेल जारी रखें",over:"खेल समाप्त",wrong:"गलत जवाब!",timeout:"समय समाप्त!",quitted:"आपने खेल छोड़ दिया।",won:"बधाई हो!",wonm:"आप करोड़पति बन गए!",again:"फिर खेलें",home:"मुख्य पृष्ठ",left:"आप घर ले जाते हैं",hTitle:"खेल का इतिहास",back:"वापस",clr:"मिटाएँ",none:"अभी कोई खेल नहीं।",poll:"दर्शक कहते हैं",exp:"विशेषज्ञ को लगता है",sure:"काफ़ी भरोसा है",conf:"पूरा भरोसा नहीं",anon:"खिलाड़ी",date:"तारीख",won2:"जीत",chk:"सुरक्षित पड़ाव"}
+};
+TXT.both=Object.fromEntries(Object.keys(TXT.en).map(k=>[k,Array.isArray(TXT.en[k])?TXT.en[k].map((v,i)=>v+" / "+TXT.hi[k][i]):TXT.en[k]+" / "+TXT.hi[k]]));
+TXT.both.sub=TXT.en.sub; // keep long line short
+
+/* ---------- HELPERS ---------- */
+const $=id=>document.getElementById(id);
+const money=n=>"₹"+n.toLocaleString("en-IN");
+const store={get:(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set:(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let S={}; // game state
+let lang="en";
+const t=k=>TXT[lang][k];
+function show(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));$(id).classList.add("on")}
+
+/* ---------- SOUND (synthesised with Web Audio, no files) ---------- */
+let ac=null,muted=false,musicTimer=null;
+function ctx(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==="suspended")ac.resume();return ac}
+function tone(f,start,dur,type="sine",vol=.15){const a=ctx();if(!a||muted)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;const s=a.currentTime+start;g.gain.setValueAtTime(vol,s);g.gain.exponentialRampToValueAtTime(.001,s+dur);o.connect(g).connect(a.destination);o.start(s);o.stop(s+dur)}
+const SND={
+ start:()=>[262,330,392,523].forEach((f,i)=>tone(f,i*.15,.4,"triangle")),
+ question:()=>{tone(220,0,.25,"sawtooth",.08);tone(330,.1,.3,"triangle")},
+ select:()=>tone(660,0,.12,"square",.07),
+ correct:()=>[523,659,784,1047].forEach((f,i)=>tone(f,i*.12,.35,"triangle",.18)),
+ wrong:()=>{tone(200,0,.5,"sawtooth",.2);tone(150,.25,.7,"sawtooth",.2)},
+ win:()=>[523,659,784,1047,784,1047,1319].forEach((f,i)=>tone(f,i*.18,.5,"triangle",.2)),
+ tick:()=>tone(900,0,.05,"square",.05)
+};
+function music(on){clearInterval(musicTimer);musicTimer=null;if(!on||muted)return;let n=0;const seq=[110,165,131,196,110,165,147,220];musicTimer=setInterval(()=>{tone(seq[n%8],0,.5,"sine",.05);n++},500)}
+
+/* ---------- SETUP ---------- */
+function applyLang(){
+  lang=$("lang").value;
+  $("t-title").textContent=t("title");$("t-sub").textContent=t("sub");$("t-name").textContent=t("name");$("t-lang").textContent=t("lang");$("t-time").textContent=t("time");
+  $("start").textContent=t("start");$("hist-btn").textContent=t("hist");$("name").placeholder=t("name");
+  const b=store.get("kbc_best",0);$("best").textContent=b?t("best")+": "+money(b):"";
+}
+$("lang").onchange=applyLang;
+
+/* ---------- GAME FLOW ---------- */
+function newGame(){
+  const name=$("name").value.trim()||t("anon")||"Player";
+  S={name,i:0,used:new Set(),life:{fifty:1,poll:1,expert:1,flip:1},sel:null,locked:false,left:+$("time").value,total:+$("time").value,cur:null,tm:null};
+  store.set("kbc_pref",{name:$("name").value,lang:$("lang").value,time:$("time").value});
+  show("s-game");buildLadder();SND.start();music(true);nextQ();
+}
+function pick(level){
+  const pool=Q.map((q,ix)=>({q,ix})).filter(o=>o.q[0]===level&&!S.used.has(o.ix));
+  if(!pool.length)return null;
+  const o=pool[Math.floor(Math.random()*pool.length)];S.used.add(o.ix);return o.q;
+}
+function nextQ(){
+  const q=pick(S.i+1);S.cur={q,hide:[]};S.sel=null;S.locked=false;
+  $("lifeout").innerHTML="";$("lock").style.display="none";render();SND.question();startTimer();
+}
+function render(){
+  const {q,hide}=S.cur;
+  $("who").textContent=t("who")+": "+S.name;$("qno").textContent=t("q")+" "+(S.i+1)+"/15 · "+money(PRIZE[S.i]);
+  $("win").textContent=t("left")+": "+money(S.i?PRIZE[S.i-1]:0);$("quit").textContent=t("quit");$("lock").textContent=t("lock");
+  $("qtext").innerHTML=lang==="en"?q[1]:lang==="hi"?q[2]:q[1]+"<small>"+q[2]+"</small>";
+  $("opts").innerHTML="";
+  q[3].forEach((o,k)=>{const b=document.createElement("button");b.className="opt"+(hide.includes(k)?" gone":"")+(S.sel===k?" sel":"");b.innerHTML="<b>"+"ABCD"[k]+":</b>"+o;b.disabled=S.locked||hide.includes(k);b.onclick=()=>choose(k);$("opts").appendChild(b)});
+  $("lifes").innerHTML="";
+  ["fifty","poll","expert","flip"].forEach((id,n)=>{const b=document.createElement("button");b.className="life";b.textContent=t("lifes")[n];b.disabled=!S.life[id]||S.locked;b.onclick=()=>useLife(id);$("lifes").appendChild(b)});
+  buildLadder();
+}
+function buildLadder(){
+  $("ladder").innerHTML="";
+  PRIZE.forEach((p,k)=>{const li=document.createElement("li");li.className=(SAFE.includes(k)?"safe ":"")+(k===S.i?"now ":"")+(k<S.i?"done":"");li.innerHTML="<span>"+(k+1)+(SAFE.includes(k)?" ◆":"")+"</span><span>"+money(p)+"</span>";$("ladder").appendChild(li)});
+}
+function choose(k){if(S.locked)return;S.sel=k;SND.select();render();$("lock").style.display="inline-block"}
+function lock(){
+  if(S.locked||S.sel===null)return;
+  S.locked=true;clearInterval(S.tm);$("lock").style.display="none";render();
+  setTimeout(()=>reveal(S.sel===S.cur.q[4],S.sel),1400);
+}
+function reveal(ok,sel){
+  const els=$("opts").children;els[S.cur.q[4]].classList.add("ok");
+  if(!ok&&sel!==null&&sel!==undefined)els[sel].classList.add("bad");
+  ok?SND.correct():SND.wrong();
+  setTimeout(()=>{
+    if(ok){if(S.i===14)return finish("win");S.i++;nextQ()}
+    else finish(sel===null?"timeout":"wrong");
+  },2200);
+}
+function startTimer(){
+  clearInterval(S.tm);S.left=S.total;tick();
+  S.tm=setInterval(()=>{S.left--;tick();if(S.left<=5&&S.left>0)SND.tick();if(S.left<=0){clearInterval(S.tm);S.locked=true;render();reveal(false,null)}},1000);
+}
+function tick(){$("tnum").textContent=Math.max(S.left,0);$("timer").style.setProperty("--p",(S.left/S.total*100)+"%");$("timer").classList.toggle("low",S.left<=5)}
+
+/* ---------- LIFELINES ---------- */
+function useLife(id){
+  if(!S.life[id]||S.locked)return;S.life[id]=0;const {q}=S.cur,c=q[4];
+  if(id==="fifty"){
+    const wrong=[0,1,2,3].filter(k=>k!==c).sort(()=>Math.random()-.5).slice(0,2);S.cur.hide=wrong;if(wrong.includes(S.sel))S.sel=null;
+  }
+  if(id==="poll"){
+    const skill=Math.max(35,80-S.i*3),p=[0,0,0,0];let rest=100-skill;
+    const others=[0,1,2,3].filter(k=>k!==c&&!S.cur.hide.includes(k));
+    p[c]=skill;others.forEach((k,n)=>{const v=n===others.length-1?rest:Math.floor(Math.random()*rest);p[k]=v;rest-=v});
+    $("lifeout").innerHTML=t("poll")+':<div class="bars">'+p.map((v,k)=>'<div style="height:'+Math.max(v,3)*1.2+'px">'+v+'%<i>'+"ABCD"[k]+'</i></div>').join("")+"</div><br>";
+  }
+  if(id==="expert"){
+    const good=Math.random()<Math.max(.55,.95-S.i*.03);
+    const pool=[0,1,2,3].filter(k=>k!==c&&!S.cur.hide.includes(k));
+    const k=good?c:pool[Math.floor(Math.random()*pool.length)];
+    $("lifeout").textContent="🎓 "+t("exp")+" "+"ABCD"[k]+" ("+(good?t("sure"):t("conf"))+")";
+  }
+  if(id==="flip"){
+    const nq=pick(S.i+1);
+    if(!nq){S.life.flip=1;return}
+    S.cur={q:nq,hide:[]};S.sel=null;$("lock").style.display="none";SND.question();startTimer();
+  }
+  render();
+}
+
+/* ---------- END / QUIT ---------- */
+function amountFor(kind){
+  if(kind==="win")return PRIZE[14];
+  if(kind==="quit")return S.i?PRIZE[S.i-1]:0;
+  return S.i>9?PRIZE[SAFE[1]]:S.i>4?PRIZE[SAFE[0]]:0; // wrong or timeout
+}
+function finish(kind){
+  clearInterval(S.tm);music(false);const amt=amountFor(kind);
+  $("e-title").textContent=kind==="win"?t("won"):t("over");
+  $("e-msg").textContent=kind==="win"?t("wonm"):kind==="wrong"?t("wrong"):kind==="timeout"?t("timeout"):t("quitted");
+  $("e-amt").textContent=t("left")+": "+money(amt);
+  $("again").textContent=t("again");$("home").textContent=t("home");
+  kind==="win"?SND.win():(kind==="quit"?SND.select():0);
+  store.set("kbc_best",Math.max(store.get("kbc_best",0),amt));
+  const h=store.get("kbc_hist",[]);h.unshift({n:S.name,a:amt,d:new Date().toLocaleDateString("en-IN"),q:S.i+(kind==="win"?1:0)});store.set("kbc_hist",h.slice(0,20));
+  show("s-end");
+}
+function askQuit(){
+  if(S.locked)return;clearInterval(S.tm);
+  $("q-title").textContent=t("qt");$("q-msg").textContent=t("qm")+" "+money(amountFor("quit"));$("q-yes").textContent=t("qy");$("q-no").textContent=t("qn");
+  $("m-quit").classList.add("on");
+}
+$("quit").onclick=askQuit;
+$("q-yes").onclick=()=>{$("m-quit").classList.remove("on");finish("quit")};
+$("q-no").onclick=()=>{$("m-quit").classList.remove("on");S.tm=setInterval(()=>{S.left--;tick();if(S.left<=0){clearInterval(S.tm);S.locked=true;render();reveal(false,null)}},1000)};
+
+/* ---------- HISTORY ---------- */
+function showHist(){
+  const h=store.get("kbc_hist",[]);$("h-title").textContent=t("hTitle");$("h-back").textContent=t("back");$("h-clr").textContent=t("clr");
+  $("h-tbl").innerHTML=h.length?"<tr><th>"+t("who")+"</th><th>Q</th><th>"+t("won2")+"</th><th>"+t("date")+"</th></tr>"+h.map(r=>"<tr><td>"+esc(r.n)+"</td><td>"+r.q+"</td><td>"+money(r.a)+"</td><td>"+r.d+"</td></tr>").join(""):"<tr><td>"+t("none")+"</td></tr>";
+  show("s-hist");
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- WIRING ---------- */
+$("start").onclick=()=>{ctx();newGame()};
+$("again").onclick=()=>{show("s-welcome");applyLang()};
+$("home").onclick=()=>{show("s-welcome");applyLang()};
+$("hist-btn").onclick=showHist;
+$("h-back").onclick=()=>show("s-welcome");
+$("h-clr").onclick=()=>{store.set("kbc_hist",[]);showHist()};
+$("lock").onclick=lock;
+$("mute").onclick=()=>{muted=!muted;$("mute").textContent=muted?"🔇":"🔊";music(!muted&&$("s-game").classList.contains("on"))};
+$("fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+document.addEventListener("keydown",e=>{
+  if(!$("s-game").classList.contains("on")||$("m-quit").classList.contains("on")||!S.cur)return;
+  const k="abcd".indexOf(e.key.toLowerCase());
+  if(k>-1&&!S.cur.hide.includes(k))choose(k);
+  if(e.key==="Enter")lock();
+});
+(function init(){const p=store.get("kbc_pref",null);if(p){$("name").value=p.name||"";$("lang").value=p.lang||"en";$("time").value=p.time||"30"}applyLang()})();
+</script>
+</body>
+</html>
